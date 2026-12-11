@@ -75,6 +75,12 @@ Namespace BuildVendorDefaultNamespace([[maybe_unused]] const Context& ctx) {
   }
 
   ns.AddSearchPath("/vendor/${LIB}", AsanPath::WITH_DATA_ASAN);
+  // Legacy d2vzw MF1 radio blobs are kept in a private directory so they do
+  // not replace the common QMI libraries used by the rest of the vendor stack.
+  // Enable this additional lookup path only on products that ship that cohort.
+  if (Var("ro.vendor.radio.mf1", "false") == "true") {
+    ns.AddSearchPath("/vendor/${LIB}/mf1", AsanPath::WITH_DATA_ASAN);
+  }
   // Allow loosen restriction between vndk and private platform libraries
   if (is_vndklite) {
     ns.AddSearchPath("/vendor/${LIB}/vndk", AsanPath::WITH_DATA_ASAN);
